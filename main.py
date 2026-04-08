@@ -1,12 +1,8 @@
-from typing import Optional
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 import uvicorn
-from pydantic import BaseModel
-from typing_extensions import Annotated
 from contextlib import asynccontextmanager
-
 from database import create_tables, delete_tables
-from schemas import STaskAdd
+from router import router as task_router
 
 
 @asynccontextmanager
@@ -20,20 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
-
-tasks = []
-
-@app.post("/tasks")
-async def add_tasks(task: Annotated[STaskAdd, Depends()]):
-    tasks.append(task)
-    return {"ok": True}
-
-
-# @app.get("/tasks")
-# def get_home():
-#     task = Task(name="Запиши це відео")
-#     return {"Hello": task}
-
+app.include_router(task_router)
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8888, reload=True)
